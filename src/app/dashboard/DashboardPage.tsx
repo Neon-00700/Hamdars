@@ -35,7 +35,7 @@ import { formatJalaliLong } from '@/lib/jalali';
 export function DashboardPage() {
   const { user, db, draft, settings } = useApp();
   const navigate = useNavigate();
-  const isMobile = useMediaQuery('(max-width: 960px)');
+  const isMobile = useMediaQuery('(max-width: 767px)');
   const [week, setWeek] = useState<'odd' | 'even'>('odd');
 
   const term = db.terms.find((item) => item.active) ?? db.terms[0];

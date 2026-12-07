@@ -156,7 +156,7 @@ export function SupportDetailPage() {
               <span className="t-xs muted">آخرین بروزرسانی: {timeAgo(ticket.updatedAt)}</span>
             </div>
 
-            <div className="chat-thread">
+            <div className="chat-thread scroll-fade-y">
               {visibleMessages.map((message) => {
                 const mine = message.authorId === user.id;
                 return (

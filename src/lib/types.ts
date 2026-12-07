@@ -150,6 +150,8 @@ export interface PersonalChart {
 export interface User {
   id: string;
   name: string;
+  /** نام کاربری کوتاه برای ورود؛ ایمیل یا شماره دانشجویی هم پذیرفته می‌شود */
+  username?: string;
   email: string;
   /** فقط برای نسخه محلی — احراز هویت واقعی نیست */
   password: string;

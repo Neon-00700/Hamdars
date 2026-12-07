@@ -273,6 +273,7 @@ export const users: User[] = [
   {
     id: 'u-student',
     name: 'علی رضایی',
+    username: 'student',
     email: 'student@hamdars.ir',
     password: '12345678',
     role: 'student',
@@ -287,8 +288,9 @@ export const users: User[] = [
   {
     id: 'u-admin',
     name: 'مدیر سامانه',
+    username: 'admin',
     email: 'admin@hamdars.ir',
-    password: '12345678',
+    password: 'qwerty',
     role: 'admin',
     active: true,
     createdAt: daysAgo(600),
@@ -296,6 +298,7 @@ export const users: User[] = [
   {
     id: 'u-edu',
     name: 'سارا محمدی',
+    username: 'edu',
     email: 'edu@hamdars.ir',
     password: '12345678',
     role: 'edu_manager',
@@ -305,6 +308,7 @@ export const users: User[] = [
   {
     id: 'u-supporter',
     name: 'مهدی حسینی',
+    username: 'support',
     email: 'support@hamdars.ir',
     password: '12345678',
     role: 'supporter',
@@ -314,6 +318,7 @@ export const users: User[] = [
   {
     id: 'u-operator',
     name: 'زهرا احمدی',
+    username: 'operator',
     email: 'operator@hamdars.ir',
     password: '12345678',
     role: 'operator',

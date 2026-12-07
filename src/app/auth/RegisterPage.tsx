@@ -21,8 +21,18 @@ import { toFa } from '@/lib/toFa';
 const schema = z
   .object({
     name: z.string().trim().min(3, 'نام و نام خانوادگی را کامل وارد کنید'),
-    email: z.string().trim().email('ایمیل معتبر نیست'),
-    studentNo: z.string().trim().regex(/^\d{8,12}$/, 'شماره دانشجویی باید ۸ تا ۱۲ رقم باشد'),
+    username: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9._-]{3,24}$/, 'نام کاربری ۳ تا ۲۴ کاراکتر لاتین، عدد، نقطه یا خط تیره'),
+    email: z
+      .string()
+      .trim()
+      .refine((value) => value === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), 'ایمیل معتبر نیست'),
+    studentNo: z
+      .string()
+      .trim()
+      .refine((value) => value === '' || /^\d{8,12}$/.test(value), 'شماره دانشجویی باید ۸ تا ۱۲ رقم باشد'),
     majorId: z.string().min(1, 'رشته را انتخاب کنید'),
     entryYear: z.string().min(1, 'سال ورود را انتخاب کنید'),
     password: z.string().min(8, 'رمز عبور باید حداقل ۸ کاراکتر باشد'),
@@ -39,6 +49,7 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: '',
+    username: '',
     email: '',
     studentNo: '',
     majorId: db.majors[0]?.id ?? '',
@@ -68,6 +79,7 @@ export function RegisterPage() {
     const major = db.majors.find((item) => item.id === form.majorId);
     const result = register({
       name: form.name,
+      username: form.username,
       email: form.email,
       password: form.password,
       studentNo: form.studentNo,
@@ -131,7 +143,21 @@ export function RegisterPage() {
             required
           />
           <TextField
-            label="ایمیل"
+            label="نام کاربری"
+            placeholder="مثال: ali.rezaei"
+            value={form.username}
+            onChange={(event) => update({ username: event.target.value })}
+            error={errors.username}
+            leadingIcon={<UserRound size={17} />}
+            name="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            hint="برای ورود کافی است؛ ایمیل لازم نیست."
+            required
+          />
+          <TextField
+            label="ایمیل (اختیاری)"
             placeholder="you@example.com"
             type="email"
             value={form.email}
@@ -139,17 +165,16 @@ export function RegisterPage() {
             error={errors.email}
             leadingIcon={<Mail size={17} />}
             autoComplete="email"
-            required
           />
           <TextField
-            label="شماره دانشجویی"
+            label="شماره دانشجویی (اختیاری)"
             placeholder="۴۰۱۲۳۴۵۶۷"
             value={form.studentNo}
             onChange={(event) => update({ studentNo: event.target.value })}
             error={errors.studentNo}
             leadingIcon={<GraduationCap size={17} />}
             inputMode="numeric"
-            required
+            hint="برای هم‌خوانی با سامانه دانشگاه؛ اجباری نیست."
           />
           <div className="stack-sm" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
             <SelectField
@@ -186,6 +211,8 @@ export function RegisterPage() {
             value={form.password}
             onChange={(event) => update({ password: event.target.value })}
             error={errors.password}
+            name="password"
+            autoComplete="new-password"
             leadingIcon={<Lock size={17} />}
             trailing={
               <button
@@ -207,6 +234,7 @@ export function RegisterPage() {
             value={form.confirm}
             onChange={(event) => update({ confirm: event.target.value })}
             error={errors.confirm}
+            autoComplete="new-password"
             leadingIcon={<Lock size={17} />}
             required
           />
@@ -222,8 +250,8 @@ export function RegisterPage() {
             ساخت حساب و شروع
           </Button>
           <p className="t-xs faint" style={{ textAlign: 'center', lineHeight: 1.8 }}>
-            این نسخه محلی است؛ امنیت احراز هویت واقعی ندارد و داده‌ها فقط روی همین مرورگر ذخیره
-            می‌شود.
+            این نسخه محلی است؛ داده‌ها فقط در همین مرورگر ذخیره می‌شود، به سروری فرستاده نمی‌شود
+            و امنیت احراز هویت واقعی ندارد.
           </p>
         </form>
       </section>

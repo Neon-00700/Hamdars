@@ -63,6 +63,23 @@ function isBrowser(): boolean {
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
 }
 
+/** مهاجرت‌های سبک برای داده‌های ذخیره‌شده پیش از این نسخه */
+function migrateDatabase(db: Database): Database {
+  let changed = false;
+  const users = db.users.map((item) => {
+    if (item.id === 'u-admin' && item.username === undefined) {
+      changed = true;
+      return {
+        ...item,
+        username: 'admin',
+        password: item.password === '12345678' ? 'qwerty' : item.password,
+      };
+    }
+    return item;
+  });
+  return changed ? { ...db, users } : db;
+}
+
 export function loadDatabase(): Database {
   if (!isBrowser()) return createSeedDatabase();
   try {
@@ -79,7 +96,9 @@ export function loadDatabase(): Database {
       persistDatabase(seeded);
       return seeded;
     }
-    return parsed as Database;
+    const migrated = migrateDatabase(parsed as Database);
+    if (migrated !== parsed) persistDatabase(migrated);
+    return migrated;
   } catch {
     return createSeedDatabase();
   }
@@ -136,6 +155,28 @@ export function persistSession(userId: string | null): void {
   try {
     if (userId) window.localStorage.setItem(SESSION_KEY, userId);
     else window.localStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* نادیده گرفتن */
+  }
+}
+
+/* -------------------- حالت پیش‌نمایش دانشجو توسط کارکنان -------------------- */
+const PREVIEW_KEY = 'hamdars.preview-return';
+
+export function loadPreviewReturn(): string | null {
+  if (!isBrowser()) return null;
+  try {
+    return window.localStorage.getItem(PREVIEW_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function persistPreviewReturn(userId: string | null): void {
+  if (!isBrowser()) return;
+  try {
+    if (userId) window.localStorage.setItem(PREVIEW_KEY, userId);
+    else window.localStorage.removeItem(PREVIEW_KEY);
   } catch {
     /* نادیده گرفتن */
   }

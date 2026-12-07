@@ -5,6 +5,7 @@ import {
   Bell,
   BookOpen,
   CalendarDays,
+  Globe2,
   GraduationCap,
   Headphones,
   Home,
@@ -79,7 +80,7 @@ function mobileStaffNav(): NavItem[] {
 }
 
 export function AppShell() {
-  const { user, logout, db, confirm } = useApp();
+  const { user, logout, db, confirm, previewReturnId, startPreview, stopPreview } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -111,6 +112,8 @@ export function AppShell() {
   if (!user) return null;
 
   const isStudent = user.role === 'student';
+  const isPreview = Boolean(previewReturnId) && isStudent;
+  const demoStudent = db.users.find((item) => item.role === 'student' && item.active) ?? null;
   const navItems = isStudent ? studentNav() : staffNav(user.role);
   const bottomItems = isStudent ? mobileNav() : mobileStaffNav();
 
@@ -126,6 +129,15 @@ export function AppShell() {
     const query = search.trim();
     if (!query) return;
     navigate(`${isStudent ? '/courses/select' : '/admin/courses'}?q=${encodeURIComponent(query)}`);
+  };
+
+  const openSite = () => {
+    if (!demoStudent) {
+      navigate('/dashboard');
+      return;
+    }
+    startPreview(demoStudent.id);
+    navigate('/dashboard');
   };
 
   const handleLogout = async () => {
@@ -199,6 +211,13 @@ export function AppShell() {
             />
           </div>
         </div>
+
+        {!isStudent && (
+          <button type="button" className="header__site-link" onClick={openSite}>
+            <Globe2 size={16} />
+            <span className="hide-mobile">مشاهده سایت</span>
+          </button>
+        )}
 
         <div className="header__actions">
           <ThemeToggle />
@@ -276,6 +295,18 @@ export function AppShell() {
                     <ShieldCheck size={15} /> پنل مدیریت
                   </Link>
                 )}
+                {!isStudent && demoStudent && (
+                  <button
+                    type="button"
+                    className="popover__item"
+                    onClick={() => {
+                      setUserMenu(false);
+                      openSite();
+                    }}
+                  >
+                    <Globe2 size={15} /> مشاهده سایت با حساب دانشجو
+                  </button>
+                )}
                 <Link to="/support" className="popover__item">
                   <Headphones size={15} /> پشتیبانی
                 </Link>
@@ -288,6 +319,18 @@ export function AppShell() {
           </div>
         </div>
       </header>
+
+      {isPreview && (
+        <div className="preview-bar" role="status">
+          <span className="preview-bar__dot" />
+          <span className="grow">
+            حالت پیش‌نمایش — سایت را با حساب دانشجو «{user.name}» می‌بینی.
+          </span>
+          <button type="button" className="preview-bar__btn" onClick={stopPreview}>
+            بازگشت به پنل مدیریت
+          </button>
+        </div>
+      )}
 
       <div className="shell__body">
         <aside className="sidebar" aria-label="منوی اصلی">
@@ -302,6 +345,12 @@ export function AppShell() {
               <span>پشتیبانی</span>
               {sidebarBadge > 0 && <span className="nav-item__badge">{toFa(sidebarBadge)}</span>}
             </NavLink>
+            {!isStudent && (
+              <button type="button" className="nav-item" onClick={openSite}>
+                <Globe2 size={19} className="nav-item__icon" />
+                <span>مشاهده سایت</span>
+              </button>
+            )}
             <NavLink
               to="/settings"
               className={({ isActive }) => cn('nav-item', isActive && 'is-active')}

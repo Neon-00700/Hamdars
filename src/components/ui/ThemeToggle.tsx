@@ -2,14 +2,11 @@ import { Moon, Sun } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
-  const { settings, updateSettings, notify } = useApp();
+  const { settings, updateSettings } = useApp();
   const isDark = settings.theme === 'dark';
   const next = isDark ? 'light' : 'dark';
 
-  const toggle = () => {
-    updateSettings({ theme: next });
-    notify(next === 'dark' ? 'حالت تاریک فعال شد.' : 'حالت روشن فعال شد.', 'info');
-  };
+  const toggle = () => updateSettings({ theme: next });
 
   if (compact) {
     return (

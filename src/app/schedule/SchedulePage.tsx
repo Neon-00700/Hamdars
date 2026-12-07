@@ -51,7 +51,7 @@ interface ListRow {
 
 export function SchedulePage() {
   const { db, user, draft, notify } = useApp();
-  const isMobile = useMediaQuery('(max-width: 960px)');
+  const isMobile = useMediaQuery('(max-width: 767px)');
   const [view, setView] = useState<'week' | 'list'>('week');
   const [week, setWeek] = useState<'odd' | 'even'>('odd');
   const [source, setSource] = useState<string>('draft');

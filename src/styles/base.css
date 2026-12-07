@@ -565,7 +565,7 @@ button {
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 767px) {
   .shell__header {
     padding: var(--space-2) var(--space-4);
     --header-height: 64px;
@@ -687,4 +687,99 @@ button {
   border-radius: var(--radius-md);
   background: var(--color-primary-softer);
   border: 1px solid var(--color-border);
+}
+
+/* --------------------------------------------------------------------------
+   نوار اسکرول مخفی + نشانه‌های نرم برای محتوای بیشتر
+   هیچ‌جای رابط نوار اسکرول پیش‌فرض مرورگر دیده نمی‌شود؛ جایی که محتوا از کادر
+   بیرون می‌زند، لبه‌ها به‌آرامی محو می‌شوند تا کاربر بفهمد محتوای بیشتری هست.
+   -------------------------------------------------------------------------- */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.scroll-fade-x {
+  -webkit-mask-image: linear-gradient(
+    to left,
+    transparent 0,
+    #000 18px,
+    #000 calc(100% - 18px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to left,
+    transparent 0,
+    #000 18px,
+    #000 calc(100% - 18px),
+    transparent 100%
+  );
+}
+
+.scroll-fade-y {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+
+/* جدول‌های عریض و گفتگوهای بلند */
+.table-wrap {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
+
+/* -------------------- نوار پیش‌نمایش سایت برای کارکنان -------------------- */
+.preview-bar {
+  position: relative;
+  z-index: calc(var(--z-header) + 1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px var(--space-4);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-strong, var(--color-warning));
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  border-bottom: 1px solid var(--color-border);
+}
+.preview-bar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-warning);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-warning) 22%, transparent);
+  flex: 0 0 auto;
+}
+.preview-bar__btn {
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  border: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+.preview-bar__btn:hover {
+  border-color: var(--color-warning);
+}
+.header__site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  transition: color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
+}
+.header__site-link:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
 }

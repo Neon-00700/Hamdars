@@ -12,9 +12,10 @@ import {
   KeyRound,
   Layers,
   Lock,
-  Mail,
+  ShieldCheck,
   Sparkles,
   TriangleAlert,
+  UserRound,
 } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { Button, Checkbox, Modal, TextField, ThemeToggle } from '@/components/ui';
@@ -105,7 +106,16 @@ export function LoginPage() {
           </Link>
         </div>
 
-        <form className="auth__form" onSubmit={submit} noValidate>
+        <div className="notice notice--info" style={{ maxWidth: 380, margin: '0 auto', lineHeight: 1.9 }}>
+          <ShieldCheck size={18} className="notice__icon" />
+          <span>
+            <strong>همه اطلاعات روی همین دستگاه می‌ماند.</strong> داده‌ها در حافظه مرورگر خودت
+            (LocalStorage) ذخیره می‌شوند و به هیچ سروری فرستاده نمی‌شوند؛ برای ورود هم ایمیل یا
+            شماره دانشجویی لازم نیست و نام کاربری کافی است.
+          </span>
+        </div>
+
+        <form className="auth__form" onSubmit={submit} noValidate autoComplete="on">
           {formError && (
             <div className="notice notice--danger">
               <TriangleAlert size={16} className="notice__icon" />
@@ -113,16 +123,21 @@ export function LoginPage() {
             </div>
           )}
           <TextField
-            label="نام کاربری یا ایمیل"
-            placeholder="نام کاربری یا ایمیل خود را وارد کنید"
+            id="login-username"
+            label="نام کاربری"
+            placeholder="مثال: admin"
             value={identifier}
             onChange={(event) => setIdentifier(event.target.value)}
             error={errors.identifier}
-            leadingIcon={<Mail size={17} />}
+            leadingIcon={<UserRound size={17} />}
+            name="username"
             autoComplete="username"
-            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            hint="ایمیل یا شماره دانشجویی هم پذیرفته می‌شود."
           />
           <TextField
+            id="login-password"
             label="رمز عبور"
             placeholder="رمز عبور خود را وارد کنید"
             type={showPassword ? 'text' : 'password'}
@@ -141,7 +156,9 @@ export function LoginPage() {
                 {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
             }
+            name="password"
             autoComplete="current-password"
+            hint="مرورگر می‌تواند رمز را ذخیره کند و دفعه بعد خودکار پر شود."
           />
           <div className="auth__links">
             <Checkbox checked={remember} onChange={setRemember} label="مرا به خاطر بسپار" />
@@ -178,15 +195,17 @@ export function LoginPage() {
           {demoAccounts.map((account) => (
             <div key={account.id} className="auth__demo-row">
               <span className="stack-sm" style={{ gap: 0, textAlign: 'start' }}>
-                <span className="fw-bold">{account.email}</span>
+                <span className="fw-bold" dir="ltr">
+                  {account.username ?? account.email}
+                </span>
                 <span className="faint">
-                  {ROLE_LABELS[account.role]} — رمز: {account.password}
+                  {ROLE_LABELS[account.role]} — رمز: <span dir="ltr">{account.password}</span>
                 </span>
               </span>
               <button
                 type="button"
                 onClick={() => {
-                  setIdentifier(account.email);
+                  setIdentifier(account.username ?? account.email);
                   setPassword(account.password);
                   setErrors({});
                   setFormError('');
@@ -240,11 +259,15 @@ export function LoginPage() {
         <div className="stack">
           <p className="t-sm muted" style={{ lineHeight: 1.9 }}>
             برای بازیابی رمز عبور، با پشتیبانی سامانه تماس بگیرید یا از حساب مدیر، رمز کاربر را
-            بازنشانی کنید. همچنین می‌توانید از حساب نمایشی دانشجو برای آزمون سامانه استفاده کنید.
+            بازنشانی کنید. در این نسخه محلی می‌توانید با حساب نمایشی دانشجو
+            (<span dir="ltr">student</span> / <span dir="ltr">12345678</span>) هم وارد شوید.
           </p>
           <div className="notice notice--info">
             <ArrowRight size={16} className="notice__icon" />
-            <span>نمونه: student@hamdars.ir با رمز 12345678</span>
+            <span>
+              نمونه مدیر: نام کاربری <strong dir="ltr">admin</strong> با رمز{' '}
+              <strong dir="ltr">qwerty</strong>
+            </span>
           </div>
         </div>
       </Modal>

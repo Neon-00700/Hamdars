@@ -39,11 +39,13 @@ import {
   defaultSettings,
   loadDatabase,
   loadDraft,
+  loadPreviewReturn,
   loadSession,
   loadSettings,
   parseBackup,
   persistDatabase,
   persistDraft,
+  persistPreviewReturn,
   persistSession,
   persistSettings,
 } from '@/lib/storage';
@@ -71,7 +73,9 @@ interface ConfirmState extends ConfirmOptions {
 
 export interface RegisterInput {
   name: string;
-  email: string;
+  /** نام کاربری کوتاه برای ورود؛ اگر خالی بماند از ایمیل ساخته می‌شود */
+  username?: string;
+  email?: string;
   password: string;
   majorId?: string;
   studentNo?: string;
@@ -90,6 +94,10 @@ interface AppContextValue {
   login: (identifier: string, password: string) => { ok: boolean; error?: string; user?: User };
   register: (input: RegisterInput) => { ok: boolean; error?: string; user?: User };
   logout: () => void;
+  /** مشاهده سایت با حساب دانشجو توسط کارکنان */
+  previewReturnId: string | null;
+  startPreview: (userId: string) => void;
+  stopPreview: () => void;
   updateProfile: (patch: Partial<User>) => void;
   changePassword: (current: string, next: string) => { ok: boolean; error?: string };
 
@@ -170,6 +178,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const database = loadDatabase();
     return database.users.find((u) => u.id === sessionId && u.active) ?? null;
   });
+  const [previewReturnId, setPreviewReturnId] = useState<string | null>(() => loadPreviewReturn());
   const [draft, setDraftState] = useState<Selection[]>([]);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
@@ -276,13 +285,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (identifier: string, password: string) => {
       const normalized = identifier.trim().toLowerCase();
       const found = db.users.find(
-        (u) => u.email.toLowerCase() === normalized || u.studentNo === identifier.trim(),
+        (u) =>
+          u.email.toLowerCase() === normalized ||
+          u.studentNo === identifier.trim() ||
+          (u.username ? u.username.toLowerCase() === normalized : false),
       );
       if (!found) return { ok: false, error: 'کاربری با این نام کاربری یافت نشد.' };
       if (found.password !== password) return { ok: false, error: 'رمز عبور نادرست است.' };
       if (!found.active) return { ok: false, error: 'حساب کاربری شما غیرفعال شده است.' };
       setUser(found);
       persistSession(found.id);
+      setPreviewReturnId(null);
+      persistPreviewReturn(null);
       pushActivity(`${found.role === 'student' ? 'دانشجو' : 'کاربر'} وارد سامانه شد`, found.name, 'info', found.id);
       return { ok: true, user: found };
     },
@@ -291,19 +305,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     (input: RegisterInput) => {
-      const email = input.email.trim().toLowerCase();
-      if (db.users.some((u) => u.email.toLowerCase() === email)) {
+      const email = (input.email ?? '').trim().toLowerCase();
+      const username = (input.username ?? '').trim().toLowerCase();
+      const studentNo = (input.studentNo ?? '').trim();
+      const fallbackName = (username || `student${Date.now().toString().slice(-5)}`).replace(/[^a-z0-9._-]/gi, '');
+      if (email && db.users.some((u) => u.email.toLowerCase() === email)) {
         return { ok: false, error: 'این ایمیل قبلاً ثبت شده است.' };
+      }
+      if (username && db.users.some((u) => (u.username ?? '').toLowerCase() === username)) {
+        return { ok: false, error: 'این نام کاربری قبلاً گرفته شده است.' };
+      }
+      if (studentNo && db.users.some((u) => u.studentNo === studentNo)) {
+        return { ok: false, error: 'این شماره دانشجویی قبلاً ثبت شده است.' };
       }
       const newUser: User = {
         id: uid('user'),
         name: input.name.trim(),
-        email,
+        username: username || fallbackName,
+        email: email || `${fallbackName}@local.hamdars`,
         password: input.password,
         role: 'student',
         active: true,
         majorId: input.majorId,
-        studentNo: input.studentNo,
+        studentNo: studentNo || undefined,
         entryYear: input.entryYear,
         createdAt: nowIso(),
       };
@@ -322,8 +346,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     setUser(null);
     persistSession(null);
+    setPreviewReturnId(null);
+    persistPreviewReturn(null);
     setDraftState([]);
   }, []);
+
+  /** ورود موقت با حساب یک دانشجو برای بازبینی سایت توسط کارکنان */
+  const startPreview = useCallback(
+    (userId: string) => {
+      const target = db.users.find((item) => item.id === userId);
+      if (!target) return;
+      const returnId = user && user.role !== 'student' ? user.id : previewReturnId;
+      setPreviewReturnId(returnId);
+      persistPreviewReturn(returnId);
+      setUser(target);
+      persistSession(target.id);
+      setDraftState([]);
+      notify(`پیش‌نمایش سایت با حساب «${target.name}» فعال شد.`, 'info');
+    },
+    [db.users, notify, previewReturnId, user],
+  );
+
+  const stopPreview = useCallback(() => {
+    if (!previewReturnId) return;
+    const admin = db.users.find((item) => item.id === previewReturnId);
+    setPreviewReturnId(null);
+    persistPreviewReturn(null);
+    setDraftState([]);
+    if (admin) {
+      setUser(admin);
+      persistSession(admin.id);
+    } else {
+      setUser(null);
+      persistSession(null);
+    }
+    notify('به پنل مدیریت بازگشتید.', 'info');
+  }, [db.users, notify, previewReturnId]);
 
   const updateProfile = useCallback(
     (patch: Partial<User>) => {
@@ -890,6 +948,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       login,
       register,
       logout,
+      previewReturnId,
+      startPreview,
+      stopPreview,
       updateProfile,
       changePassword,
       updateSettings,
@@ -947,6 +1008,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       login,
       register,
       logout,
+      previewReturnId,
+      startPreview,
+      stopPreview,
       updateProfile,
       changePassword,
       updateSettings,

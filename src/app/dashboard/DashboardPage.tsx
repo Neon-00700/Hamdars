@@ -136,7 +136,7 @@ export function DashboardPage() {
             ترم: {term?.label ?? '—'}
           </span>
         </span>
-        <img className="banner__art" src="/campus.png" alt="" aria-hidden />
+        <img className="banner__art" src="/campus.jpg" alt="" aria-hidden />
         <div className="banner__content">
           <h1 className="banner__greeting">
             سلام، {user?.name} <span aria-hidden>👋</span>

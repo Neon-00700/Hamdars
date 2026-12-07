@@ -294,40 +294,60 @@
 }
 
 /* گام‌ها */
-.steps {
+.landing-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
 }
-.step {
+.landing-step {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
+  gap: 10px;
+  padding: var(--space-5);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-xs);
+  min-width: 0;
 }
-.step__num {
+.landing-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.landing-step__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  flex: 0 0 auto;
+}
+.landing-step__num {
   display: inline-grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-full);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-size: var(--text-xs);
   font-weight: var(--font-weight-extrabold);
+  flex: 0 0 auto;
 }
-.step__icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+.landing-step__title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-extrabold);
+  line-height: 1.7;
+}
+.landing-step__text {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: 2;
 }
 
 /* بخش «هم‌درس چیست» و فراخوان پایانی */
@@ -512,7 +532,7 @@
     font-size: var(--text-xl);
   }
   .feature-grid,
-  .steps {
+  .landing-steps {
     grid-template-columns: 1fr;
   }
   .landing__footer {

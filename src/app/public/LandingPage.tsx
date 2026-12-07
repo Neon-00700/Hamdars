@@ -208,7 +208,7 @@ export function LandingPage() {
               خودت انجام می‌شود.
             </p>
           </div>
-          <div className="steps">
+          <div className="landing-steps">
             {[
               {
                 icon: BookOpen,
@@ -226,15 +226,15 @@ export function LandingPage() {
                 text: 'کدهای ارائه را کپی کن و در سامانه دانشگاه ثبت کن.',
               },
             ].map((step, index) => (
-              <div key={step.title} className="step">
-                <span className="step__num num">{toFa(index + 1)}</span>
-                <span className="step__icon">
-                  <step.icon size={20} />
-                </span>
-                <span className="t-sm fw-bold">{step.title}</span>
-                <span className="t-xs muted" style={{ lineHeight: 1.9 }}>
-                  {step.text}
-                </span>
+              <div key={step.title} className="landing-step">
+                <div className="landing-step__head">
+                  <span className="landing-step__icon">
+                    <step.icon size={20} />
+                  </span>
+                  <span className="landing-step__num num">{toFa(index + 1)}</span>
+                </div>
+                <span className="landing-step__title">{step.title}</span>
+                <span className="landing-step__text">{step.text}</span>
               </div>
             ))}
           </div>

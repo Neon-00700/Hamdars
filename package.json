@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:pages": "BASE_PATH=/Hamdars/ vite build"
+    "build:pages": "BASE_PATH=/Hamdars/ vite build",
+    "build:demo": "BASE_PATH=/Hamdars/ vite build --outDir docs --emptyOutDir && cp docs/index.html docs/404.html && touch docs/.nojekyll"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "5.3.1",

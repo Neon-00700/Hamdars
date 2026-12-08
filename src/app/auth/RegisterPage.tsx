@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { asset } from '@/lib/asset';
 import { z } from 'zod';
 import {
   ArrowLeft,
@@ -257,7 +258,7 @@ export function RegisterPage() {
       </section>
 
       <aside className="auth__visual">
-        <img src="/campus.jpg" alt="" className="auth__visual-image" aria-hidden />
+        <img src={asset('campus.jpg')} alt="" className="auth__visual-image" aria-hidden />
         <div className="auth__visual-content">
           <h2 className="auth__visual-title">
             چند دقیقه برنامه‌ریزی،

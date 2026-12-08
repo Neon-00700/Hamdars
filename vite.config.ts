@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
+  // برای انتشار روی GitHub Pages با BASE_PATH=/Hamdars/ ساخته می‌شود
+  base: process.env.BASE_PATH || '/',
   plugins: [react()],
   resolve: {
     alias: {

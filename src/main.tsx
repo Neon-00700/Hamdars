@@ -12,9 +12,12 @@ import { App } from './App';
 import { AppProvider } from './store/AppContext';
 import { GlobalConfirm, Toaster } from './components/ui';
 
+const baseUrl = import.meta.env.BASE_URL;
+const basename = baseUrl === '/' ? undefined : baseUrl.replace(/\/$/, '');
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <AppProvider>
         <App />
         <Toaster />

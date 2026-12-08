@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit -p tsconfig.app.json",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:pages": "BASE_PATH=/Hamdars/ vite build"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "5.3.1",

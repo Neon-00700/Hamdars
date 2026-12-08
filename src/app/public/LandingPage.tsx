@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { asset } from '@/lib/asset';
 import {
   ArrowLeft,
   BookOpen,
@@ -91,7 +92,7 @@ export function LandingPage() {
       <main className="landing__main">
         <section className="hero">
           <div className="hero__media">
-            <img src="/campus-wide.jpg" alt="نمای دانشگاه" />
+            <img src={asset('campus-wide.jpg')} alt="نمای دانشگاه" />
             <span className="hero__term">
               <CalendarDays size={14} />
               ترم تحصیلی: {activeTerm?.label ?? '۱۴۰۳-۲'}
